@@ -1,0 +1,37 @@
+---
+# roles/ansible_role_routeros_interfaces/molecule/wan_pppoe/prepare.yml
+
+- name: Prepare
+  hosts: routeros
+  gather_facts: false
+  module_defaults:
+    group/community.routeros.api: "{{ routeros_api }}"
+  tasks:
+    # * ether4 is the provider: it answers the PPPoE client on ether3
+    - name: prepare | Create login of the provider
+      community.routeros.api_modify:
+        path: ppp secret
+        data:
+          - name: "fake-user"
+            password: "fake-password"
+            local-address: "203.0.113.1"
+            remote-address: "203.0.113.2"
+
+    - name: prepare | Create PPPoE server of the provider
+      community.routeros.api_modify:
+        path: interface pppoe-server server
+        data:
+          - interface: "ether4"
+            disabled: false
+
+    - name: prepare | Configure the internet connection with DHCP
+      ansible.builtin.include_role:
+        name: ansible_role_routeros_interfaces
+      vars:
+        routeros_interfaces_wan_connection_type: "dhcp"
+        routeros_interfaces_wan_port: "ether3"
+        routeros_interfaces_ethernet_ports:
+          - default-name: "ether3"
+            name: "ether3"
+
+# eof

@@ -1,0 +1,13 @@
+---
+# roles/ansible_role_routeros_interfaces/molecule/wan_none/converge.yml
+
+- name: Converge
+  hosts: routeros
+  gather_facts: false
+  module_defaults:
+    group/community.routeros.api: "{{ routeros_api }}"
+  roles:
+    - role: ansible_role_routeros_interfaces
+      routeros_interfaces_wan_connection_type: "none"
+
+# eof

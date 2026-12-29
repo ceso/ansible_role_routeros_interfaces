@@ -1,0 +1,164 @@
+---
+# roles/ansible_role_routeros_interfaces/molecule/validation/converge.yml
+
+- name: Converge
+  hosts: routeros
+  gather_facts: false
+  tasks:
+    - name: converge | Accept valid input
+      ansible.builtin.include_role:
+        name: ansible_role_routeros_interfaces
+        tasks_from: variables.yml
+
+    - name: converge | Refuse no management ports
+      block:
+        - name: converge | Validate no management ports
+          ansible.builtin.include_role:
+            name: ansible_role_routeros_interfaces
+            tasks_from: variables.yml
+          vars:
+            routeros_interfaces_management_ports: []
+
+        - name: converge | Fail when the input was accepted
+          ansible.builtin.fail:
+            msg: The input was accepted.
+      rescue:
+        - name: converge | Check the error message
+          ansible.builtin.assert:
+            that:
+              - ansible_failed_result['msg'] == 'routeros_interfaces_management_ports must list the MGMT and LocalOOB ports.'
+
+    - name: converge | Refuse a management port as Ethernet port
+      block:
+        - name: converge | Validate a management port as Ethernet port
+          ansible.builtin.include_role:
+            name: ansible_role_routeros_interfaces
+            tasks_from: variables.yml
+          vars:
+            routeros_interfaces_ethernet_ports:
+              - default-name: "ether1"
+                name: "ether1"
+
+        - name: converge | Fail when the input was accepted
+          ansible.builtin.fail:
+            msg: The input was accepted.
+      rescue:
+        - name: converge | Check the error message
+          ansible.builtin.assert:
+            that:
+              - ansible_failed_result['results'][0]['msg'] == 'routeros_interfaces_ethernet_ports needs default-name and name, and never a management port.'
+
+    - name: converge | Refuse the name of a management port
+      block:
+        - name: converge | Validate the name of a management port
+          ansible.builtin.include_role:
+            name: ansible_role_routeros_interfaces
+            tasks_from: variables.yml
+          vars:
+            routeros_interfaces_ethernet_ports:
+              - default-name: "ether2"
+                name: "ether1"
+
+        - name: converge | Fail when the input was accepted
+          ansible.builtin.fail:
+            msg: The input was accepted.
+      rescue:
+        - name: converge | Check the error message
+          ansible.builtin.assert:
+            that:
+              - ansible_failed_result['results'][0]['msg'] == 'routeros_interfaces_ethernet_ports needs default-name and name, and never a management port.'
+
+    - name: converge | Refuse an unknown PoE port
+      block:
+        - name: converge | Validate an unknown PoE port
+          ansible.builtin.include_role:
+            name: ansible_role_routeros_interfaces
+            tasks_from: variables.yml
+          vars:
+            routeros_interfaces_ethernet_poe_ports:
+              - name: "ether1"
+                poe-out: "off"
+
+        - name: converge | Fail when the input was accepted
+          ansible.builtin.fail:
+            msg: The input was accepted.
+      rescue:
+        - name: converge | Check the error message
+          ansible.builtin.assert:
+            that:
+              - ansible_failed_result['results'][0]['msg'] == 'routeros_interfaces_ethernet_poe_ports must only name ports of routeros_interfaces_ethernet_ports.'
+
+    - name: converge | Refuse an unknown connection type
+      block:
+        - name: converge | Validate an unknown connection type
+          ansible.builtin.include_role:
+            name: ansible_role_routeros_interfaces
+          vars:
+            routeros_interfaces_wan_connection_type: "static"
+
+        - name: converge | Fail when the input was accepted
+          ansible.builtin.fail:
+            msg: The input was accepted.
+      rescue:
+        - name: converge | Check the error message
+          ansible.builtin.assert:
+            that:
+              - >-
+                ansible_failed_result['argument_errors'][0]
+                is search('value of routeros_interfaces_wan_connection_type must be one of: pppoe, dhcp, none, got: static')
+
+    - name: converge | Refuse a management port as WAN port
+      block:
+        - name: converge | Validate a management port as WAN port
+          ansible.builtin.include_role:
+            name: ansible_role_routeros_interfaces
+            tasks_from: variables.yml
+          vars:
+            routeros_interfaces_wan_port: "ether1"
+
+        - name: converge | Fail when the input was accepted
+          ansible.builtin.fail:
+            msg: The input was accepted.
+      rescue:
+        - name: converge | Check the error message
+          ansible.builtin.assert:
+            that:
+              - ansible_failed_result['msg'] == 'routeros_interfaces_wan_port must be a port of routeros_interfaces_ethernet_ports.'
+
+    - name: converge | Refuse PPPoE without username
+      block:
+        - name: converge | Validate PPPoE without username
+          ansible.builtin.include_role:
+            name: ansible_role_routeros_interfaces
+            tasks_from: variables.yml
+          vars:
+            routeros_interfaces_wan_pppoe_username: ""
+
+        - name: converge | Fail when the input was accepted
+          ansible.builtin.fail:
+            msg: The input was accepted.
+      rescue:
+        - name: converge | Check the error message
+          ansible.builtin.assert:
+            that:
+              - ansible_failed_result['msg'] == 'routeros_interfaces_wan_pppoe_username and routeros_interfaces_wan_pppoe_password must be set.'
+
+    - name: converge | Refuse PPPoE without password
+      block:
+        - name: converge | Validate PPPoE without password
+          ansible.builtin.include_role:
+            name: ansible_role_routeros_interfaces
+            tasks_from: variables.yml
+          vars:
+            routeros_interfaces_wan_pppoe_password: ""
+
+        - name: converge | Fail when the input was accepted
+          ansible.builtin.fail:
+            msg: The input was accepted.
+      rescue:
+        - name: converge | Check the error message
+          ansible.builtin.assert:
+            that:
+              - ansible_failed_result['msg'] == 'routeros_interfaces_wan_pppoe_username and routeros_interfaces_wan_pppoe_password must be set.'
+
+# eof

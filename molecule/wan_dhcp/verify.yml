@@ -1,0 +1,58 @@
+---
+# roles/ansible_role_routeros_interfaces/molecule/wan_dhcp/verify.yml
+
+- name: Verify
+  hosts: routeros
+  gather_facts: false
+  module_defaults:
+    group/community.routeros.api: "{{ routeros_api }}"
+  tasks:
+    - name: verify | Read PPPoE clients
+      community.routeros.api_info:
+        path: interface pppoe-client
+        hide_defaults: false
+      register: __molecule_pppoe_client_result
+
+    - name: verify | Check the PPPoE client is removed
+      ansible.builtin.assert:
+        that:
+          - __molecule_pppoe_client_result['result'] | length == 0
+
+    - name: verify | Read members of the interface lists
+      community.routeros.api_info:
+        path: interface list member
+        hide_defaults: false
+      register: __molecule_interface_list_member_result
+
+    - name: verify | Check the WAN interface list
+      ansible.builtin.assert:
+        that:
+          - __molecule_interface_list_member_result['result'] | map(attribute='list') == ['WAN']
+          - __molecule_interface_list_member_result['result'][0]['interface'] == 'ether2'
+          - not __molecule_interface_list_member_result['result'][0]['disabled']
+
+    - name: verify | Read DHCP clients
+      community.routeros.api_info:
+        path: ip dhcp-client
+        hide_defaults: false
+      register: __molecule_dhcp_client_result
+
+    - name: verify | Check DHCP client
+      ansible.builtin.assert:
+        that:
+          - __molecule_dhcp_client_result['result'] | map(attribute='interface') == ['ether1', 'ether2']
+          - __molecule_dhcp_client_result['result'][1]['comment'] == 'WAN'
+          - __molecule_dhcp_client_result['result'][1]['add-default-route']
+          - not __molecule_dhcp_client_result['result'][1]['use-peer-dns']
+          - not __molecule_dhcp_client_result['result'][1]['use-peer-ntp']
+          - not __molecule_dhcp_client_result['result'][1]['disabled']
+
+    - name: verify | Wait for the address of the provider
+      community.routeros.api:
+        path: ip dhcp-client
+      register: __molecule_dhcp_client_status_result
+      until: __molecule_dhcp_client_status_result['msg'][1]['status'] == 'bound'
+      retries: 30
+      delay: 2
+
+# eof

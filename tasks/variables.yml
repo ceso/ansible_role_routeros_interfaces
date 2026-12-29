@@ -1,0 +1,54 @@
+---
+# roles/ansible_role_routeros_interfaces/tasks/variables.yml
+
+# Management ports
+- name: variables | Validate management ports
+  ansible.builtin.assert:
+    that:
+      - routeros_interfaces_management_ports | length > 0
+      - "'' not in routeros_interfaces_management_ports"
+    fail_msg: routeros_interfaces_management_ports must list the MGMT and LocalOOB ports.
+    quiet: true
+
+# Ethernet
+- name: variables | Validate Ethernet ports
+  ansible.builtin.assert:
+    that:
+      - item['default-name'] not in routeros_interfaces_management_ports
+      - item['name'] not in routeros_interfaces_management_ports
+    fail_msg: routeros_interfaces_ethernet_ports needs default-name and name, and never a management port.
+    quiet: true
+  loop: "{{ routeros_interfaces_ethernet_ports }}"
+  loop_control:
+    label: "{{ item['default-name'] }}"
+
+- name: variables | Validate PoE ports
+  ansible.builtin.assert:
+    that:
+      - item['name'] in routeros_interfaces_ethernet_ports | map(attribute='name')
+    fail_msg: routeros_interfaces_ethernet_poe_ports must only name ports of routeros_interfaces_ethernet_ports.
+    quiet: true
+  loop: "{{ routeros_interfaces_ethernet_poe_ports }}"
+  loop_control:
+    label: "{{ item['name'] }}"
+
+# WAN
+- name: variables | Validate WAN port
+  ansible.builtin.assert:
+    that:
+      - routeros_interfaces_wan_port in routeros_interfaces_ethernet_ports | map(attribute='name')
+    fail_msg: routeros_interfaces_wan_port must be a port of routeros_interfaces_ethernet_ports.
+    quiet: true
+  when: routeros_interfaces_wan_connection_type != 'none'
+
+- name: variables | Validate PPPoE login
+  ansible.builtin.assert:
+    that:
+      - routeros_interfaces_wan_pppoe_username | length > 0
+      - routeros_interfaces_wan_pppoe_password | length > 0
+    fail_msg: routeros_interfaces_wan_pppoe_username and routeros_interfaces_wan_pppoe_password must be set.
+    quiet: true
+  no_log: true
+  when: routeros_interfaces_wan_connection_type == 'pppoe'
+
+# eof

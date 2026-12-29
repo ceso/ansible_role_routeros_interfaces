@@ -1,0 +1,19 @@
+---
+# roles/ansible_role_routeros_interfaces/molecule/wan_pppoe/converge.yml
+
+- name: Converge
+  hosts: routeros
+  gather_facts: false
+  module_defaults:
+    group/community.routeros.api: "{{ routeros_api }}"
+  roles:
+    - role: ansible_role_routeros_interfaces
+      routeros_interfaces_wan_connection_type: "pppoe"
+      routeros_interfaces_wan_port: "ether3"
+      routeros_interfaces_wan_pppoe_username: "fake-user"
+      routeros_interfaces_wan_pppoe_password: "fake-password"
+      routeros_interfaces_ethernet_ports:
+        - default-name: "ether3"
+          name: "ether3"
+
+# eof

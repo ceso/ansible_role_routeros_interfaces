@@ -1,0 +1,42 @@
+---
+# roles/ansible_role_routeros_interfaces/molecule/validation/molecule.yml
+
+# * Only runs the validations of the role, which need no RouterOS
+driver:
+  name: default
+
+platforms:
+  - name: routeros
+
+provisioner:
+  name: ansible
+  env:
+    ANSIBLE_ROLES_PATH: "${MOLECULE_PROJECT_DIRECTORY}/.."
+  inventory:
+    host_vars:
+      routeros:
+        ansible_connection: local
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"
+        # * ether1 carries the login and is never configured
+        routeros_interfaces_management_ports:
+          - "ether1"
+        routeros_interfaces_ethernet_ports:
+          - default-name: "ether2"
+            name: "ether2"
+            comment: "Internet"
+            mtu: 1480
+            disabled: false
+          - default-name: "ether3"
+            name: "ether3-office"
+            comment: "Not in use"
+            disabled: true
+        routeros_interfaces_wan_connection_type: "pppoe"
+        routeros_interfaces_wan_port: "ether2"
+        routeros_interfaces_wan_pppoe_username: "fake-user"
+        routeros_interfaces_wan_pppoe_password: "fake-password"
+
+scenario:
+  test_sequence:
+    - converge
+
+# eof

@@ -1,0 +1,25 @@
+---
+# roles/ansible_role_routeros_interfaces/tasks/main.yml
+
+- name: main | Include variables configuration
+  ansible.builtin.include_tasks:
+    file: variables.yml
+    apply:
+      tags: [interfaces, always]
+  tags: [interfaces, always]
+
+- name: main | Include Ethernet configuration
+  ansible.builtin.include_tasks:
+    file: ethernet.yml
+    apply:
+      tags: [interfaces, ethernet]
+  tags: [interfaces, ethernet]
+
+- name: main | Include WAN configuration
+  ansible.builtin.include_tasks:
+    file: wan.yml
+    apply:
+      tags: [interfaces, wan]
+  tags: [interfaces, wan]
+
+# eof

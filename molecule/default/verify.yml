@@ -1,0 +1,66 @@
+---
+# roles/ansible_role_routeros_interfaces/molecule/default/verify.yml
+
+- name: Verify
+  hosts: routeros
+  gather_facts: false
+  module_defaults:
+    group/community.routeros.api: "{{ routeros_api }}"
+  tasks:
+    - name: verify | Read Ethernet ports
+      community.routeros.api_info:
+        path: interface ethernet
+        hide_defaults: false
+      register: __molecule_ethernet_result
+
+    - name: verify | Check Ethernet ports
+      ansible.builtin.assert:
+        that:
+          - __molecule_ethernet_result['result'][1]['name'] == 'ether2'
+          - __molecule_ethernet_result['result'][1]['comment'] == 'Internet'
+          - __molecule_ethernet_result['result'][1]['mtu'] == 1480
+          - not __molecule_ethernet_result['result'][1]['disabled']
+          - __molecule_ethernet_result['result'][2]['default-name'] == 'ether3'
+          - __molecule_ethernet_result['result'][2]['name'] == 'ether3-office'
+          - __molecule_ethernet_result['result'][2]['disabled']
+
+    - name: verify | Check the management port is untouched
+      ansible.builtin.assert:
+        that:
+          - __molecule_ethernet_result['result'][0]['name'] == 'ether1'
+          - __molecule_ethernet_result['result'][0]['comment'] | default('') == ''
+          - not __molecule_ethernet_result['result'][0]['disabled']
+
+    - name: verify | Read interface lists
+      community.routeros.api_info:
+        path: interface list
+        hide_defaults: false
+      register: __molecule_interface_list_result
+
+    - name: verify | Read members of the interface lists
+      community.routeros.api_info:
+        path: interface list member
+        hide_defaults: false
+      register: __molecule_interface_list_member_result
+
+    - name: verify | Read PPPoE clients
+      community.routeros.api_info:
+        path: interface pppoe-client
+        hide_defaults: false
+      register: __molecule_pppoe_client_result
+
+    - name: verify | Read DHCP clients
+      community.routeros.api_info:
+        path: ip dhcp-client
+        hide_defaults: false
+      register: __molecule_dhcp_client_result
+
+    - name: verify | Check no internet connection exists
+      ansible.builtin.assert:
+        that:
+          - __molecule_interface_list_result['result'] | selectattr('name', 'equalto', 'WAN') | length == 1
+          - __molecule_interface_list_member_result['result'] | selectattr('list', 'equalto', 'WAN') | length == 0
+          - __molecule_pppoe_client_result['result'] | length == 0
+          - __molecule_dhcp_client_result['result'] | map(attribute='interface') == ['ether1']
+
+# eof

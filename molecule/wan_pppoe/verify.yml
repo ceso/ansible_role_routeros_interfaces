@@ -1,0 +1,61 @@
+---
+# roles/ansible_role_routeros_interfaces/molecule/wan_pppoe/verify.yml
+
+- name: Verify
+  hosts: routeros
+  gather_facts: false
+  module_defaults:
+    group/community.routeros.api: "{{ routeros_api }}"
+  tasks:
+    - name: verify | Read PPPoE clients
+      community.routeros.api_info:
+        path: interface pppoe-client
+        hide_defaults: false
+      register: __molecule_pppoe_client_result
+
+    - name: verify | Check PPPoE client
+      ansible.builtin.assert:
+        that:
+          - __molecule_pppoe_client_result['result'] | map(attribute='name') == ['pppoe-out1']
+          - __molecule_pppoe_client_result['result'][0]['interface'] == 'ether3'
+          - __molecule_pppoe_client_result['result'][0]['comment'] == 'WAN'
+          - __molecule_pppoe_client_result['result'][0]['user'] == 'fake-user'
+          - __molecule_pppoe_client_result['result'][0]['add-default-route']
+          - not __molecule_pppoe_client_result['result'][0]['use-peer-dns']
+          - __molecule_pppoe_client_result['result'][0]['max-mtu'] == 1460
+          - __molecule_pppoe_client_result['result'][0]['max-mru'] == 1460
+          - not __molecule_pppoe_client_result['result'][0]['disabled']
+
+    - name: verify | Read members of the interface lists
+      community.routeros.api_info:
+        path: interface list member
+        hide_defaults: false
+      register: __molecule_interface_list_member_result
+
+    - name: verify | Check the WAN interface list
+      ansible.builtin.assert:
+        that:
+          - __molecule_interface_list_member_result['result'] | map(attribute='list') == ['WAN']
+          - __molecule_interface_list_member_result['result'][0]['interface'] == 'pppoe-out1'
+          - not __molecule_interface_list_member_result['result'][0]['disabled']
+
+    - name: verify | Read DHCP clients
+      community.routeros.api_info:
+        path: ip dhcp-client
+        hide_defaults: false
+      register: __molecule_dhcp_client_result
+
+    - name: verify | Check the DHCP client is removed
+      ansible.builtin.assert:
+        that:
+          - __molecule_dhcp_client_result['result'] | map(attribute='interface') == ['ether1']
+
+    - name: verify | Wait for the login at the provider
+      community.routeros.api:
+        path: interface pppoe-client
+      register: __molecule_pppoe_client_status_result
+      until: __molecule_pppoe_client_status_result['msg'][0]['running']
+      retries: 30
+      delay: 2
+
+# eof

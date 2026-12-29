@@ -1,0 +1,41 @@
+---
+# roles/ansible_role_routeros_interfaces/tasks/wan.yml
+
+- name: wan | Configure PPPoE client
+  community.routeros.api_modify:
+    path: interface pppoe-client
+    data: "{{ __routeros_interfaces_wan_pppoe_client[routeros_interfaces_wan_connection_type] }}"
+    handle_absent_entries: remove
+    restrict:
+      - field: name
+        values:
+          - "{{ __routeros_interfaces_wan_pppoe_client_name }}"
+  no_log: true
+
+- name: wan | Configure WAN interface list
+  community.routeros.api_modify:
+    path: interface list
+    data:
+      - name: "{{ __routeros_interfaces_wan_list_name }}"
+
+- name: wan | Configure member of the WAN interface list
+  community.routeros.api_modify:
+    path: interface list member
+    data: "{{ __routeros_interfaces_wan_list_member[routeros_interfaces_wan_connection_type] }}"
+    handle_absent_entries: remove
+    restrict:
+      - field: list
+        values:
+          - "{{ __routeros_interfaces_wan_list_name }}"
+
+- name: wan | Configure DHCP client
+  community.routeros.api_modify:
+    path: ip dhcp-client
+    data: "{{ __routeros_interfaces_wan_dhcp_client[routeros_interfaces_wan_connection_type] }}"
+    handle_absent_entries: remove
+    restrict:
+      - field: comment
+        values:
+          - "{{ __routeros_interfaces_wan_comment }}"
+
+# eof

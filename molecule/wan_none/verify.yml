@@ -1,0 +1,35 @@
+---
+# roles/ansible_role_routeros_interfaces/molecule/wan_none/verify.yml
+
+- name: Verify
+  hosts: routeros
+  gather_facts: false
+  module_defaults:
+    group/community.routeros.api: "{{ routeros_api }}"
+  tasks:
+    - name: verify | Read PPPoE clients
+      community.routeros.api_info:
+        path: interface pppoe-client
+        hide_defaults: false
+      register: __molecule_pppoe_client_result
+
+    - name: verify | Read members of the interface lists
+      community.routeros.api_info:
+        path: interface list member
+        hide_defaults: false
+      register: __molecule_interface_list_member_result
+
+    - name: verify | Read DHCP clients
+      community.routeros.api_info:
+        path: ip dhcp-client
+        hide_defaults: false
+      register: __molecule_dhcp_client_result
+
+    - name: verify | Check the internet connection is removed
+      ansible.builtin.assert:
+        that:
+          - __molecule_pppoe_client_result['result'] | length == 0
+          - __molecule_interface_list_member_result['result'] | selectattr('list', 'equalto', 'WAN') | length == 0
+          - __molecule_dhcp_client_result['result'] | map(attribute='interface') == ['ether1']
+
+# eof

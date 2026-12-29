@@ -1,0 +1,41 @@
+---
+# roles/ansible_role_routeros_interfaces/defaults/main.yml
+
+# Management ports
+# @var routeros_interfaces_management_ports:description: MGMT and LocalOOB ports, required. Refused in every other list
+routeros_interfaces_management_ports: []
+
+# Ethernet
+# @var routeros_interfaces_ethernet_ports:description: >
+# `/interface ethernet` RouterOS entries
+# A port removed from the list keeps its last settings
+# @end
+routeros_interfaces_ethernet_ports: []
+# @var routeros_interfaces_ethernet_poe_ports:description: >
+# `/interface ethernet poe` RouterOS entries
+# Keyed by `name`, only on a device with PoE output
+# A port removed from the list keeps its last settings
+# @end
+routeros_interfaces_ethernet_poe_ports: []
+
+# WAN
+# @var routeros_interfaces_wan_connection_type:description: `pppoe`, `dhcp` or `none`. `none` removes the internet connection from the device
+routeros_interfaces_wan_connection_type: "none"
+# @var routeros_interfaces_wan_port:description: Port of the internet connection, not needed with `none`
+routeros_interfaces_wan_port: ""
+# @var routeros_interfaces_wan_add_default_route:description: Add the default route
+routeros_interfaces_wan_add_default_route: true
+# @var routeros_interfaces_wan_use_peer_dns:description: Use the DNS servers of the provider
+routeros_interfaces_wan_use_peer_dns: false
+# @var routeros_interfaces_wan_use_peer_ntp:description: Use the NTP servers of the provider, `dhcp` only
+routeros_interfaces_wan_use_peer_ntp: false
+# @var routeros_interfaces_wan_pppoe_max_mtu:description: PPPoE maximum MTU, in bytes
+routeros_interfaces_wan_pppoe_max_mtu: 1460
+# @var routeros_interfaces_wan_pppoe_max_mru:description: PPPoE maximum MRU, in bytes
+routeros_interfaces_wan_pppoe_max_mru: 1460
+# @var routeros_interfaces_wan_pppoe_username:description: PPPoE user name. Required for `pppoe`, comes from the secrets manager
+routeros_interfaces_wan_pppoe_username: ""
+# @var routeros_interfaces_wan_pppoe_password:description: PPPoE password. Required for `pppoe`, comes from the secrets manager
+routeros_interfaces_wan_pppoe_password: ""
+
+# eof

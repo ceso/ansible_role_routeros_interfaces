@@ -1,0 +1,41 @@
+---
+# roles/ansible_role_routeros_interfaces/meta/argument_specs.yml
+
+argument_specs:
+  main:
+    short_description: Ethernet ports, PoE output and internet connection of RouterOS devices
+    options:
+      routeros_interfaces_management_ports:
+        type: list
+        elements: str
+      routeros_interfaces_ethernet_ports:
+        type: list
+        elements: dict
+      routeros_interfaces_ethernet_poe_ports:
+        type: list
+        elements: dict
+      routeros_interfaces_wan_connection_type:
+        type: str
+        choices:
+          - "pppoe"
+          - "dhcp"
+          - "none"
+      routeros_interfaces_wan_port:
+        type: str
+      routeros_interfaces_wan_add_default_route:
+        type: bool
+      routeros_interfaces_wan_use_peer_dns:
+        type: bool
+      routeros_interfaces_wan_use_peer_ntp:
+        type: bool
+      routeros_interfaces_wan_pppoe_max_mtu:
+        type: int
+      routeros_interfaces_wan_pppoe_max_mru:
+        type: int
+      routeros_interfaces_wan_pppoe_username:
+        type: str
+      routeros_interfaces_wan_pppoe_password:
+        type: str
+        no_log: true
+
+# eof

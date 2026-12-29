@@ -1,0 +1,16 @@
+---
+# roles/ansible_role_routeros_interfaces/tasks/ethernet.yml
+
+- name: ethernet | Configure Ethernet ports
+  community.routeros.api_modify:
+    path: interface ethernet
+    data: "{{ routeros_interfaces_ethernet_ports }}"
+
+# * This menu only exists on a device with PoE output
+- name: ethernet | Configure PoE output
+  community.routeros.api_modify:
+    path: interface ethernet poe
+    data: "{{ routeros_interfaces_ethernet_poe_ports }}"
+  when: routeros_interfaces_ethernet_poe_ports | length > 0
+
+# eof

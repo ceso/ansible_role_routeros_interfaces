@@ -1,0 +1,54 @@
+---
+# roles/ansible_role_routeros_interfaces/molecule/default/molecule.yml
+
+# * Every other scenario but validation links to this file
+driver:
+  name: default
+
+platforms:
+  - name: routeros
+
+provisioner:
+  name: ansible
+  env:
+    ANSIBLE_ROLES_PATH: "${MOLECULE_PROJECT_DIRECTORY}/.."
+  playbooks:
+    create: ../default/create.yml
+    destroy: ../default/destroy.yml
+  inventory:
+    host_vars:
+      routeros:
+        ansible_connection: local
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"
+        # * Login of a new RouterOS, only reachable from this machine
+        routeros_api:
+          hostname: "127.0.0.1"
+          port: 8728
+          username: "admin"
+          password: ""
+          tls: false
+        # * ether1 carries the login and is never configured
+        routeros_interfaces_management_ports:
+          - "ether1"
+        routeros_interfaces_ethernet_ports:
+          - default-name: "ether2"
+            name: "ether2"
+            comment: "Internet"
+            mtu: 1480
+            disabled: false
+          - default-name: "ether3"
+            name: "ether3-office"
+            comment: "Not in use"
+            disabled: true
+
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - prepare
+    - converge
+    - idempotence
+    - verify
+    - destroy
+
+# eof

@@ -1,0 +1,20 @@
+---
+# roles/ansible_role_routeros_interfaces/meta/main.yml
+
+galaxy_info:
+  author: ceso
+  description: Ethernet ports, PoE output and internet connection of RouterOS devices
+  license: MIT
+
+  min_ansible_version: "2.16"
+
+  galaxy_tags:
+    - routeros
+    - mikrotik
+    - ethernet
+    - wan
+    - networking
+
+dependencies: []
+
+# eof
