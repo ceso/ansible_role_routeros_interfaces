@@ -20,6 +20,7 @@
           - __molecule_pppoe_client_result['result'][0]['interface'] == 'ether3'
           - __molecule_pppoe_client_result['result'][0]['comment'] == 'WAN'
           - __molecule_pppoe_client_result['result'][0]['user'] == 'fake-user'
+          - __molecule_pppoe_client_result['result'][0]['profile'] == 'default-encryption'
           - __molecule_pppoe_client_result['result'][0]['add-default-route']
           - not __molecule_pppoe_client_result['result'][0]['use-peer-dns']
           - __molecule_pppoe_client_result['result'][0]['max-mtu'] == 1460

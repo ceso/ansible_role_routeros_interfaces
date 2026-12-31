@@ -23,6 +23,7 @@ __routeros_interfaces_wan_pppoe_client:
       comment: "{{ __routeros_interfaces_wan_comment }}"
       user: "{{ routeros_interfaces_wan_pppoe_username }}"
       password: "{{ routeros_interfaces_wan_pppoe_password }}"
+      profile: "default-encryption"
       add-default-route: "{{ routeros_interfaces_wan_add_default_route }}"
       use-peer-dns: "{{ routeros_interfaces_wan_use_peer_dns }}"
       max-mtu: "{{ routeros_interfaces_wan_pppoe_max_mtu }}"
