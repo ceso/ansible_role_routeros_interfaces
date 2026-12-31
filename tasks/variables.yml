@@ -51,4 +51,12 @@
   no_log: true
   when: routeros_interfaces_wan_connection_type == 'pppoe'
 
+- name: variables | Validate PPPoE login methods
+  ansible.builtin.assert:
+    that:
+      - routeros_interfaces_wan_pppoe_allow is match('^(pap|chap|mschap1|mschap2)(,(pap|chap|mschap1|mschap2))*$')
+    fail_msg: routeros_interfaces_wan_pppoe_allow must be a comma-separated list of pap, chap, mschap1 and mschap2.
+    quiet: true
+  when: routeros_interfaces_wan_connection_type == 'pppoe'
+
 # eof

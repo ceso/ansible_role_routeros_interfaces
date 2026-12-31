@@ -28,6 +28,8 @@ argument_specs:
         type: bool
       routeros_interfaces_wan_use_peer_ntp:
         type: bool
+      routeros_interfaces_wan_pppoe_allow:
+        type: str
       routeros_interfaces_wan_pppoe_max_mtu:
         type: int
       routeros_interfaces_wan_pppoe_max_mru:

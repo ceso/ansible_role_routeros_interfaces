@@ -29,10 +29,15 @@ routeros_interfaces_wan_add_default_route: true
 routeros_interfaces_wan_use_peer_dns: false
 # @var routeros_interfaces_wan_use_peer_ntp:description: Use the NTP servers of the provider, `dhcp` only
 routeros_interfaces_wan_use_peer_ntp: false
+# @var routeros_interfaces_wan_pppoe_allow:description: >
+# Login methods the provider may use, comma-separated: `pap`, `chap`, `mschap1`, `mschap2`
+# The login fails when the provider uses none of them
+# @end
+routeros_interfaces_wan_pppoe_allow: "chap"
 # @var routeros_interfaces_wan_pppoe_max_mtu:description: PPPoE maximum MTU, in bytes
-routeros_interfaces_wan_pppoe_max_mtu: 1460
+routeros_interfaces_wan_pppoe_max_mtu: 1492
 # @var routeros_interfaces_wan_pppoe_max_mru:description: PPPoE maximum MRU, in bytes
-routeros_interfaces_wan_pppoe_max_mru: 1460
+routeros_interfaces_wan_pppoe_max_mru: 1492
 # @var routeros_interfaces_wan_pppoe_username:description: PPPoE user name. Required for `pppoe`, comes from the secrets manager
 routeros_interfaces_wan_pppoe_username: ""
 # @var routeros_interfaces_wan_pppoe_password:description: PPPoE password. Required for `pppoe`, comes from the secrets manager

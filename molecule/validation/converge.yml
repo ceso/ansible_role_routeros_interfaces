@@ -161,4 +161,22 @@
             that:
               - ansible_failed_result['msg'] == 'routeros_interfaces_wan_pppoe_username and routeros_interfaces_wan_pppoe_password must be set.'
 
+    - name: converge | Refuse an unknown PPPoE login method
+      block:
+        - name: converge | Validate an unknown PPPoE login method
+          ansible.builtin.include_role:
+            name: ansible_role_routeros_interfaces
+            tasks_from: variables.yml
+          vars:
+            routeros_interfaces_wan_pppoe_allow: "chap,eap"
+
+        - name: converge | Fail when the input was accepted
+          ansible.builtin.fail:
+            msg: The input was accepted.
+      rescue:
+        - name: converge | Check the error message
+          ansible.builtin.assert:
+            that:
+              - ansible_failed_result['msg'] == 'routeros_interfaces_wan_pppoe_allow must be a comma-separated list of pap, chap, mschap1 and mschap2.'
+
 # eof

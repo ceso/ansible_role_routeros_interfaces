@@ -34,8 +34,9 @@ The interface list `WAN` holds the interface of the connection, and is empty wit
 | `routeros_interfaces_wan_add_default_route` | Add the default route | `true` |
 | `routeros_interfaces_wan_use_peer_dns` | Use the DNS servers of the provider | `false` |
 | `routeros_interfaces_wan_use_peer_ntp` | Use the NTP servers of the provider, `dhcp` only | `false` |
-| `routeros_interfaces_wan_pppoe_max_mtu` | Bytes | `1460` |
-| `routeros_interfaces_wan_pppoe_max_mru` | Bytes | `1460` |
+| `routeros_interfaces_wan_pppoe_allow` | Login methods the provider may use, comma-separated: `pap`, `chap`, `mschap1`, `mschap2`; the login fails when the provider uses none of them | `"chap"` |
+| `routeros_interfaces_wan_pppoe_max_mtu` | Bytes | `1492` |
+| `routeros_interfaces_wan_pppoe_max_mru` | Bytes | `1492` |
 | `routeros_interfaces_wan_pppoe_username` | Required for `pppoe` | `""` |
 | `routeros_interfaces_wan_pppoe_password` | Required for `pppoe` | `""` |
 
